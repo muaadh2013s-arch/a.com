@@ -1,0 +1,3 @@
+## 2025-05-15 - Improving Dropdown Transitions and Keyboard Accessibility
+**Learning:** In a performance-optimized/minified environment (MikroTik hotspot), using max-height/opacity transitions instead of display:none/block for toggled elements provides a much smoother experience without requiring external JS libraries. Additionally, adding a global :focus-visible neon outline significantly helps keyboard users without cluttering the UI for mouse users.
+**Action:** Always prefer CSS transitions over abrupt display changes for panel toggles. Implement :focus-visible using existing design system variables (like --accent-purple) for high-contrast accessibility.
