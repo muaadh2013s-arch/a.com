@@ -1,0 +1,3 @@
+## 2025-05-14 - [MikroTik Hotspot Portal Accessibility]
+**Learning:** The repository uses a flat structure in `hotspot_out/` for MikroTik RouterOS templates. Logic for UI components like "Saved Cards" is often bundled in `index.html`. Accessibility for these dynamic components requires manually managing `aria-expanded`, `aria-hidden`, and keyboard events (e.g., Escape to close) since no high-level framework is present.
+**Action:** Always check for `aria-haspopup` on toggle buttons and ensure modal-like panels can be closed via the `Escape` key by adding a `keydown` listener. Avoid modifying `.min.css` files directly; use inline scripts or separate CSS files if possible, though in this repo, `index.html` is the safest place for micro-UX logic.
