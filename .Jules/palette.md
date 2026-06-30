@@ -1,0 +1,3 @@
+## 2025-05-14 - [Enhanced Saved Cards Accessibility]
+**Learning:** Custom dropdown/panel components in MikroTik portals often lack focus management. Programmatically moving focus to the first item on open and returning it to the trigger on close significantly improves keyboard accessibility. Using `<button role="option">` for items within a `listbox` ensures they are natively focusable and accessible.
+**Action:** Always implement focus traps or focus management for custom modal/dropdown components. Ensure trigger elements have `aria-haspopup`, `aria-controls`, and `aria-expanded` attributes, and provide 'Escape' and arrow key listeners for navigation.
