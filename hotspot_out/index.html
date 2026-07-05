@@ -75,66 +75,52 @@ window.cookieLogin=function(){
  if(typeof getRequest==='function') getRequest(url);
 };
 function buildSavedCards(){
- var panel=document.getElementById('sc-panel');
- var btn=document.getElementById('saved-btn');
- var chev=document.getElementById('sc-chev');
+ var panel=document.getElementById('sc-panel'),btn=document.getElementById('saved-btn'),chev=document.getElementById('sc-chev');
  if(!panel||!btn) return;
  function getCards(){
- try{
- var cs=document.cookie.split(';');
- for(var i=0;i<cs.length;i++){
- var c=cs[i].trim();
- if(c.indexOf('storedValues=')===0) return JSON.parse(c.substring(13)).reverse();
+  try{
+   var cs=document.cookie.split(';');
+   for(var i=0;i<cs.length;i++){
+    var c=cs[i].trim();
+    if(c.indexOf('storedValues=')===0) return JSON.parse(c.substring(13)).reverse();
+   }
+  }catch(e){}
+  return [];
  }
- }catch(e){}
- return [];
- }
- function close(){
- panel.classList.remove('open');
- panel.setAttribute('aria-hidden','true');
- btn.setAttribute('aria-expanded','false');
- if(chev) chev.style.transform='rotate(0deg)';
- btn.classList.remove('active');
+ function close(skipFocus){
+  panel.classList.remove('open');panel.setAttribute('aria-hidden','true');btn.setAttribute('aria-expanded','false');
+  if(chev) chev.style.transform='rotate(0deg)';
+  btn.classList.remove('active');if(!skipFocus) btn.focus();
  }
  function open(){
- var cards=getCards();
- panel.innerHTML='';
- if(!cards.length){
- var em=document.createElement('div');
- em.className='sc-empty';
- em.textContent='لا توجد بطاقات محفوظة';
- panel.appendChild(em);
- } else {
- cards.forEach(function(card,idx){
- var row=document.createElement('button');
- row.type='button';
- row.className='sc-row';
- row.setAttribute('role','option');
- row.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'+'<span class="sc-num">'+card+'</span>'+(idx===0?'<span class="sc-badge">آخر بطاقة</span>':'');
- row.addEventListener('click',function(){
- var i=document.querySelector('input[username-field]');
- if(i){i.value=card;i.focus();}
- var se=document.getElementById('se');
- if(se){se.value=card;try{se.dispatchEvent(new Event('change'));}catch(e){}}
- close();
- });
- panel.appendChild(row);
- });
- var rl=document.createElement('button');
- rl.type='button';
- rl.className='sc-row sc-reload';
- rl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>تحديث القائمة</span>';
- rl.addEventListener('click',function(){window.location.href='index.html';});
- panel.appendChild(rl);
+  var cards=getCards();panel.innerHTML='';
+  if(!cards.length){
+   var em=document.createElement('div');em.className='sc-empty';em.textContent='لا توجد بطاقات محفوظة';panel.appendChild(em);
+  } else {
+   cards.forEach(function(card,idx){
+    var row=document.createElement('button');row.type='button';row.className='sc-row';row.setAttribute('role','option');
+    row.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'+'<span class="sc-num">'+card+'</span>'+(idx===0?'<span class="sc-badge">آخر بطاقة</span>':'');
+    row.addEventListener('click',function(){
+     var i=document.querySelector('input[username-field]');if(i){i.value=card;i.focus();}
+     var se=document.getElementById('se');if(se){se.value=card;try{se.dispatchEvent(new Event('change'));}catch(e){}}
+     close(true);
+    });
+    row.onfocus=function(){this.style.background='rgba(139,92,246,0.1)';};row.onblur=function(){this.style.background='';};
+    panel.appendChild(row);
+   });
+   var rl=document.createElement('button');rl.type='button';rl.className='sc-row sc-reload';
+   rl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>تحديث القائمة</span>';
+   rl.onclick=function(){window.location.href='index.html';};
+   rl.onfocus=function(){this.style.background='rgba(139,92,246,0.1)';};rl.onblur=function(){this.style.background='';};
+   panel.appendChild(rl);
+  }
+  panel.classList.add('open');panel.setAttribute('aria-hidden','false');btn.setAttribute('aria-expanded','true');
+  if(chev) chev.style.transform='rotate(180deg)';
+  btn.classList.add('active');var first=panel.querySelector('button');if(first)setTimeout(function(){first.focus();},10);
  }
- panel.classList.add('open');
- panel.setAttribute('aria-hidden','false');
- btn.setAttribute('aria-expanded','true');
- if(chev) chev.style.transform='rotate(180deg)';
- btn.classList.add('active');
- }
- btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?close():open();});
- document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn) close();});
+ btn.onclick=function(e){e.stopPropagation();panel.classList.contains('open')?close():open();};
+ document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn)close(true);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))close();});
 }
 document.addEventListener('DOMContentLoaded',function(){
  applyDefaultSpeed();
