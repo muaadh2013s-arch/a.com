@@ -89,12 +89,13 @@ function buildSavedCards(){
  }catch(e){}
  return [];
  }
- function close(){
+ function close(skipFocus){
  panel.classList.remove('open');
  panel.setAttribute('aria-hidden','true');
  btn.setAttribute('aria-expanded','false');
  if(chev) chev.style.transform='rotate(0deg)';
  btn.classList.remove('active');
+ if(!skipFocus) btn.focus();
  }
  function open(){
  var cards=getCards();
@@ -116,7 +117,7 @@ function buildSavedCards(){
  if(i){i.value=card;i.focus();}
  var se=document.getElementById('se');
  if(se){se.value=card;try{se.dispatchEvent(new Event('change'));}catch(e){}}
- close();
+ close(true);
  });
  panel.appendChild(row);
  });
@@ -132,9 +133,12 @@ function buildSavedCards(){
  btn.setAttribute('aria-expanded','true');
  if(chev) chev.style.transform='rotate(180deg)';
  btn.classList.add('active');
+ var first=panel.querySelector('button');
+ if(first) first.focus();
  }
  btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?close():open();});
- document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn) close();});
+  document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn&&panel.classList.contains('open')) close(true);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open')) close();});
 }
 document.addEventListener('DOMContentLoaded',function(){
  applyDefaultSpeed();
