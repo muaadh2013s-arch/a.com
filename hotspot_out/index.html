@@ -89,12 +89,13 @@ function buildSavedCards(){
  }catch(e){}
  return [];
  }
- function close(){
+ function close(skipFocus){
  panel.classList.remove('open');
  panel.setAttribute('aria-hidden','true');
  btn.setAttribute('aria-expanded','false');
  if(chev) chev.style.transform='rotate(0deg)';
  btn.classList.remove('active');
+ if(!skipFocus) btn.focus();
  }
  function open(){
  var cards=getCards();
@@ -116,8 +117,10 @@ function buildSavedCards(){
  if(i){i.value=card;i.focus();}
  var se=document.getElementById('se');
  if(se){se.value=card;try{se.dispatchEvent(new Event('change'));}catch(e){}}
- close();
+ close(true);
  });
+ row.addEventListener('focus',function(){this.style.backgroundColor='rgba(139,92,246,0.1)';});
+ row.addEventListener('blur',function(){this.style.backgroundColor='';});
  panel.appendChild(row);
  });
  var rl=document.createElement('button');
@@ -125,6 +128,8 @@ function buildSavedCards(){
  rl.className='sc-row sc-reload';
  rl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>تحديث القائمة</span>';
  rl.addEventListener('click',function(){window.location.href='index.html';});
+ rl.addEventListener('focus',function(){this.style.backgroundColor='rgba(139,92,246,0.1)';});
+ rl.addEventListener('blur',function(){this.style.backgroundColor='';});
  panel.appendChild(rl);
  }
  panel.classList.add('open');
@@ -132,9 +137,17 @@ function buildSavedCards(){
  btn.setAttribute('aria-expanded','true');
  if(chev) chev.style.transform='rotate(180deg)';
  btn.classList.add('active');
+ var first=panel.querySelector('button'); if(first) first.focus();
  }
- btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?close():open();});
- document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn) close();});
+ btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?close(true):open();});
+ document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn) close(true);});
+ panel.addEventListener('keydown',function(e){
+  var focusable=Array.prototype.slice.call(panel.querySelectorAll('button'));
+  var idx=focusable.indexOf(document.activeElement);
+  if(e.key==='Escape'){close();}
+  else if(e.key==='ArrowDown'){e.preventDefault();(focusable[idx+1]||focusable[0]).focus();}
+  else if(e.key==='ArrowUp'){e.preventDefault();(focusable[idx-1]||focusable[focusable.length-1]).focus();}
+ });
 }
 document.addEventListener('DOMContentLoaded',function(){
  applyDefaultSpeed();
