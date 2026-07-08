@@ -1,0 +1,3 @@
+## 2026-07-08 - [Keyboard Accessibility for Custom Dropdowns]
+**Learning:** Custom dropdowns/listboxes in minified environments require manual focus management (Arrow keys, Escape) and visual feedback via JS listeners because native focus styles might be missing or inconsistent. Returning focus to the trigger is essential on 'Escape' but should be avoided on 'Selection' to prevent disrupting the natural flow towards the next input.
+**Action:** Always implement ArrowUp/ArrowDown listeners for listboxes and use a `skipFocus` parameter in close functions to conditionally return focus to the trigger.
